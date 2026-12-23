@@ -22,6 +22,8 @@ herd php artisan migrate
 npm run dev        # пересобирает стили и скрипты при каждом сохранении; остановить — Ctrl+C
 ```
 
+После обновления `composer.lock` выполните `herd composer install` из папки проекта. Команда `herd php artisan --version` покажет установленную версию Laravel. Для перехода на Laravel 13.49.0 вместе с фреймворком обновлён `laravel/prompts` до 0.3.29.
+
 Если стили «не подхватились» — остановите `npm run dev` и выполните `npm run build`.
 
 ## Тесты
