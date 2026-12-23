@@ -80,9 +80,9 @@
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ],
         "check": [
-            "./vendor/bin/pint --test",
-            "./vendor/bin/phpstan --no-progress",
-            "./vendor/bin/pest"
+            "@php vendor/bin/pint --test",
+            "@php vendor/bin/phpstan --no-progress",
+            "@php vendor/bin/pest"
         ]
     },
     "extra": {
