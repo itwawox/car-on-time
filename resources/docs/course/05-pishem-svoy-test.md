@@ -10,52 +10,26 @@
 
 Если написать тест после исправления, непонятно, умеет ли он вообще падать.
 
-## Реальный пример: ВКонтакте в карточке заявки
+## Пример проверки обратной связи
 
-Владелец заметил, что в карточке машины нет иконки ВК, хотя в подвале она есть.
+Старые телефоны и ссылки остаются в настройках. На главной посетитель должен видеть ссылку на форму.
 
-**Шаг 1. Создаём файл теста:**
-
-```bash
-php artisan make:test --pest MessengersTest
-```
-
-Появится `tests/Feature/MessengersTest.php`.
-
-**Шаг 2. Пишем, как должно быть:**
+Для нового проекта файл создаёт команда `php artisan make:test --pest MessengersTest`. В этом проекте уже есть `tests/Feature/MessengersTest.php`. Упрощённый вариант проверки выглядит так.
 
 ```php
 use App\Models\Setting;
 
-// Перед каждым тестом файла: в настройках есть WhatsApp и ВК
-beforeEach(function () {
-    Setting::put('whatsapp', 'https://wa.me/79780000000');
-    Setting::put('vk', 'https://vk.com/car_on_time');
-});
+it('offers a form even when a company phone is set', function () {
+    Setting::put('phone_raw', '+79780000000');
 
-it('adds VK to the messengers block only when asked', function () {
-    expect(view('partials.messengers', ['variant' => 'icons', 'withVk' => true])->render())
-        ->toContain('https://vk.com/car_on_time')
-        ->and(view('partials.messengers', ['variant' => 'grid'])->render())
-        ->not->toContain('https://vk.com/car_on_time');
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('/kontakty#lead-form', false)
+        ->assertDontSee('href="tel:', false);
 });
 ```
 
-- `beforeEach` — подготовка, общая для всех тестов файла.
-- `Setting::put(...)` — как будто владелец заполнил поле в админке.
-- `view(...)->render()` — нарисовали кусок страницы (блок мессенджеров) и получили HTML.
-
-**Шаг 3. Запускаем — красный:**
-
-```bash
-./vendor/bin/pest tests/Feature/MessengersTest.php
-```
-
-Pest пишет: «ожидал, что HTML содержит vk.com, а его там нет». Баг подтверждён.
-
-**Шаг 4. Исправляем** шаблон `resources/views/partials/messengers.blade.php` — добавили ВК.
-
-**Шаг 5. Запускаем снова — зелёный.** Готово.
+Запустите `./vendor/bin/pest tests/Feature/MessengersTest.php`. Если в шапке осталась кнопка прямого звонка, последняя проверка упадёт. Замените кнопку ссылкой на форму и запустите тест ещё раз.
 
 ## Самые нужные проверки
 

@@ -31,15 +31,15 @@ class OldSiteMigrationTest extends TestCase
         $this->post('/old-page.php?a=1&b=2')->assertNotFound();
     }
 
-    public function test_company_contacts_are_shown_with_single_phone(): void
+    public function test_company_details_are_shown_without_direct_contacts(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('ООО «КАНСАЙ-ГРУПП»', $html);
         $this->assertStringContainsString('ИНН 9102225144', $html);
-        $this->assertStringContainsString('+7 978 948 48 48', $html);
+        $this->assertStringNotContainsString('+7 978 948 48 48', $html);
         $this->assertStringContainsString('"taxID":"9102225144"', $html);
-        $this->assertStringContainsString('vk.com/avtoprokatkrym', $html);
+        $this->assertStringNotContainsString('href="https://vk.com/avtoprokatkrym', $html);
         $this->assertStringNotContainsString('955 60 60', $html);
         $this->assertStringNotContainsString('913 44 13', $html);
         $this->assertStringNotContainsString('Железнодорожный', $html);

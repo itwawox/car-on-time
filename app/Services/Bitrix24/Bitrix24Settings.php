@@ -42,7 +42,7 @@ class Bitrix24Settings
 
     public static function enabled(): bool
     {
-        return (bool) Setting::get('bitrix_enabled') && self::webhookUrl() !== null;
+        return ! config('mail.form_recipients') && (bool) Setting::get('bitrix_enabled') && self::webhookUrl() !== null;
     }
 
     public static function webhookUrl(): ?string

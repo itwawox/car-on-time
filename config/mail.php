@@ -16,6 +16,8 @@ return [
 
     'default' => env('MAIL_MAILER', 'log'),
 
+    'form_recipients' => array_values(array_unique(array_filter(array_map('trim', explode(',', (string) env('FORM_RECIPIENTS', '')))))),
+
     /*
     |--------------------------------------------------------------------------
     | Mailer Configurations
@@ -45,7 +47,7 @@ return [
             'port' => env('MAIL_PORT', 2525),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            'timeout' => 20,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 

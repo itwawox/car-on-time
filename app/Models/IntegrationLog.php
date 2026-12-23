@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 #[Fillable(['integration', 'event', 'subject_type', 'subject_id', 'status', 'request', 'response', 'error', 'duration_ms'])]
 class IntegrationLog extends Model
 {
-    public const INTEGRATIONS = ['bitrix24' => 'Битрикс24', 'sms' => 'SMS', 'telegram' => 'Telegram', 'payments' => 'Оплата'];
+    public const INTEGRATIONS = ['email' => 'Почта', 'bitrix24' => 'Битрикс24', 'sms' => 'SMS', 'telegram' => 'Telegram', 'payments' => 'Оплата'];
 
     public const STATUSES = ['success' => 'Успешно', 'failed' => 'Ошибка', 'skipped' => 'Пропущено'];
 

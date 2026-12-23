@@ -135,7 +135,6 @@ function initQuote() {
     const minDays = Number(form.querySelector('[data-daterange]')?.dataset.minDays) || 1;
     const money = (n) => `${Number(n).toLocaleString('ru-RU')} ₽`;
     const daysWord = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'сутки' : 'суток');
-    const waLinks = document.querySelectorAll('[data-wa-link]');
     // Кнопка говорит, что будет: «Оставить заявку · 3 суток · 12 400 ₽»
     const submitBtn = form.querySelector('[data-submit]');
     const submitLabel = submitBtn?.textContent.trim() ?? '';
@@ -147,7 +146,7 @@ function initQuote() {
         phone.classList.remove('is-next');
         if (phoneNext) phoneNext.hidden = true;
     });
-    const { quoteUrl, carName, waBase, freeText, busyText } = form.dataset;
+    const { quoteUrl, freeText, busyText } = form.dataset;
     let controller = null;
 
     const val = (name) => form.querySelector(`[name="${name}"]`)?.value ?? '';
@@ -218,11 +217,6 @@ function initQuote() {
                 availEl.textContent = data.available ? freeText : busyText;
             }
             form.dispatchEvent(new CustomEvent('quote:updated', { bubbles: true, detail: { total: data.total, days: data.days, promo: data.promo } }));
-
-            if (waBase) {
-                const text = `Здравствуйте! Хочу ${carName}, ${val('starts_at')} — ${val('ends_at')}. Итого с сайта ${data.total} ₽. Свободно?`;
-                waLinks.forEach((a) => { a.href = `${waBase}?text=${encodeURIComponent(text)}`; });
-            }
         } catch (e) {
             if (e.name === 'AbortError') return;
             summary?.classList.remove('skeleton');

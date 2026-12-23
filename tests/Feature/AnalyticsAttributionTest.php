@@ -7,7 +7,7 @@ use App\Models\Brand;
 use App\Models\Car;
 use App\Models\Lead;
 use App\Models\Setting;
-use App\Services\TelegramNotifier;
+use App\Services\ManagerNotifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -46,7 +46,7 @@ class AnalyticsAttributionTest extends TestCase
         ])]);
 
         $this->assertSame(['utm_source' => 'yandex', 'utm_medium' => 'cpc', 'utm_campaign' => 'leto', 'landing' => '/avto/kia-rio?utm_source=yandex'], $booking->utm);
-        $this->assertStringContainsString('Трафик: yandex / cpc / leto', app(TelegramNotifier::class)->bookingText($booking));
+        $this->assertStringContainsString('Трафик: yandex / cpc / leto', app(ManagerNotifier::class)->bookingText($booking));
     }
 
     public function test_broken_attribution_is_ignored(): void

@@ -87,6 +87,12 @@ class Booking extends Model implements HasMedia
         });
     }
 
+    /** Принимаем документы, пока машина ещё не выдана и заявка не отклонена. */
+    public function acceptsDocuments(): bool
+    {
+        return $this->status !== 'declined' && ! $this->starts_at?->isPast();
+    }
+
     /** Какие документы просим загрузить заранее. */
     public const DOCUMENTS = [
         'passport' => 'Паспорт — разворот с фото',

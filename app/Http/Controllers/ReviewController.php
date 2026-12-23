@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreReviewRequest;
 use App\Models\Car;
 use App\Models\Review;
 use App\Models\Setting;
+use App\Services\ManagerNotifier;
 use App\Services\Seo;
-use App\Services\TelegramNotifier;
 use App\Support\Seo\SeoSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,27 +36,14 @@ class ReviewController extends Controller
         ]);
     }
 
-    public function store(Request $request, TelegramNotifier $telegram): RedirectResponse
+    public function store(StoreReviewRequest $request, ManagerNotifier $notifier): RedirectResponse
     {
         // Ловушка для ботов: поле скрыто от людей
         if ($request->filled('website')) {
             return back()->with('review_sent', true);
         }
 
-        $data = $request->validate([
-            'author' => ['required', 'string', 'min:2', 'max:80'],
-            'phone' => ['nullable', 'string', 'max:32'],
-            'city' => ['nullable', 'string', 'max:80'],
-            'rating' => ['required', 'integer', 'between:1,5'],
-            'body' => ['required', 'string', 'min:20', 'max:3000'],
-            'car_id' => ['nullable', 'exists:cars,id'],
-            'pd_consent' => ['accepted'],
-        ], [
-            'body.min' => 'Расскажите чуть подробнее — хотя бы пару предложений.',
-            'pd_consent.accepted' => 'Нужно согласие на обработку данных и публикацию отзыва.',
-        ], [
-            'author' => 'имя', 'rating' => 'оценка', 'body' => 'отзыв',
-        ]);
+        $data = $request->validated();
 
         $review = Review::query()->create([
             ...collect($data)->except('pd_consent')->all(),
@@ -66,7 +54,7 @@ class ReviewController extends Controller
             'is_published' => false,
         ]);
 
-        $telegram->reviewCreated($review);
+        $notifier->reviewCreated($review);
 
         return back()->with('review_sent', true)->withFragment('review-form');
     }

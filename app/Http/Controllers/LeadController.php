@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreLeadRequest;
 use App\Models\Lead;
-use App\Services\TelegramNotifier;
+use App\Services\ManagerNotifier;
 use App\Support\Attribution;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -14,38 +15,13 @@ use Illuminate\Http\Request;
  */
 class LeadController extends Controller
 {
-    public function store(Request $request, TelegramNotifier $telegram): RedirectResponse|JsonResponse
+    public function store(StoreLeadRequest $request, ManagerNotifier $notifier): RedirectResponse|JsonResponse
     {
         if ($request->filled('website')) { // ловушка для ботов
             return $this->done($request);
         }
 
-        $data = $request->validate([
-            'type' => ['required', 'in:callback,corporate,owner'],
-            'phone' => ['required', 'string', 'min:10', 'max:32', function ($attr, $value, $fail) {
-                if (strlen(preg_replace('/\D/', '', (string) $value)) < 10) {
-                    $fail('Проверьте номер телефона — не хватает цифр.');
-                }
-            }],
-            'name' => ['nullable', 'string', 'max:120'],
-            'company' => ['nullable', 'string', 'max:160'],
-            'inn' => ['nullable', 'string', 'max:20'],
-            'message' => ['nullable', 'string', 'max:2000'],
-            'details' => ['nullable', 'array'],
-            'details.owner_kind' => ['nullable', 'in:'.implode(',', array_keys(Lead::OWNER_KINDS))],
-            'details.city' => ['nullable', 'string', 'max:80'],
-            'details.car' => ['nullable', 'string', 'max:120'],
-            'details.year' => ['nullable', 'integer', 'between:1990,'.(now()->year + 1)],
-            'details.gearbox' => ['nullable', 'in:at,mt'],
-            'details.cars_count' => ['nullable', 'integer', 'between:1,500'],
-            'pd_consent' => ['accepted'],
-        ], [
-            'pd_consent.accepted' => 'Отметьте согласие на обработку персональных данных.',
-            'phone.required' => 'Укажите телефон — перезвоним на него.',
-            'phone.min' => 'Проверьте номер телефона — не хватает цифр.',
-            'details.year.between' => 'Проверьте год выпуска.',
-        ]);
-
+        $data = $request->validated();
         $details = $data['type'] === 'owner'
             ? array_filter(array_map(fn ($v) => is_string($v) ? trim(strip_tags($v)) : $v, $data['details'] ?? []), fn ($v) => $v !== null && $v !== '')
             : [];
@@ -59,7 +35,7 @@ class LeadController extends Controller
             'status' => 'new',
             'utm' => Attribution::fromRequest($request),
         ]);
-        $telegram->leadCreated($lead);
+        $notifier->leadCreated($lead);
 
         return $this->done($request);
     }

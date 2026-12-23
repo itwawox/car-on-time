@@ -1,11 +1,8 @@
 @php
     use App\Models\Setting;
 
-
     $cities = \App\Models\City::query()->published()->where('show_on_home', true)->get();
 
-    $phoneRaw = Setting::get('phone_raw', '+79789484848');
-    $phone = Setting::get('phone', '+7 978 948 48 48');
 @endphp
 @extends('layouts.app', ['jsonld' => $jsonld ?? [], 'title' => $title ?? null, 'description' => $description ?? null])
 
@@ -148,8 +145,7 @@
                 <div class="faq-help">
                     <p class="faq-help-title">{{ Setting::get('faq_more_title') ?: 'Не нашли ответ?' }}</p>
                     <p class="note" style="margin:0 0 12px">{{ Setting::get('faq_more_text') ?: 'Спросите нас — отвечаем круглосуточно, обычно за пару минут.' }}</p>
-                    @include('partials.messengers', ['variant' => 'grid', 'text' => 'Здравствуйте! У меня вопрос по аренде.'])
-                    <a class="faq-help-phone" href="tel:{{ $phoneRaw }}">@include('partials.icon', ['name' => 'phone', 'size' => 16]) {{ $phone }}</a>
+                    <a class="btn btn-primary" href="{{ route('page', 'kontakty') }}#lead-form">{{ \App\Models\Setting::get('fab_label') ?: 'Заказать звонок' }}</a>
                 </div>
             </div>
         </div>
@@ -165,11 +161,11 @@
         <div class="cta-band" data-reveal>
             <div>
                 <h2>{{ Setting::get('cta_title', 'Не знаете, что выбрать?') }}</h2>
-                <p>{{ Setting::get('cta_text', 'Ответьте на 6 коротких вопросов — подберём машину и объясним выбор. Или позвоните, подберём по телефону.') }}</p>
+                <p>{{ Setting::get('cta_text', 'Ответьте на 6 коротких вопросов — подберём машину и объясним выбор.') }}</p>
             </div>
             <div class="cta-band-actions">
                 <a class="btn btn-accent btn-lg" href="{{ route('quiz') }}">Подобрать авто</a>
-                <a class="btn btn-on-dark btn-lg" href="tel:{{ $phoneRaw }}">@include('partials.icon', ['name' => 'phone', 'size' => 18]) {{ $phone }}</a>
+                <a class="btn btn-on-dark btn-lg" href="{{ route('page', 'kontakty') }}#lead-form">{{ \App\Models\Setting::get('fab_label') ?: 'Заказать звонок' }}</a>
             </div>
         </div>
     </div>
@@ -182,7 +178,7 @@
     <div class="flex items-center gap-2">
         <a class="btn btn-accent flex-1 min-w-0" href="{{ route('quiz') }}">Подобрать машину</a>
         <a class="icon-btn" href="#panel-dates" data-home-bar-dates aria-label="Даты и место">@include('partials.icon', ['name' => 'calendar', 'size' => 20])</a>
-        <button type="button" class="icon-btn" data-fab-open aria-label="{{ \App\Models\Setting::get('fab_label', 'Написать нам') }}" aria-expanded="false">@include('partials.icon', ['name' => 'chat', 'size' => 20])</button>
+        <button type="button" class="icon-btn" data-fab-open aria-label="{{ \App\Models\Setting::get('fab_label', 'Заказать звонок') }}" aria-expanded="false">@include('partials.icon', ['name' => 'chat', 'size' => 20])</button>
     </div>
 </div>
 @endpush

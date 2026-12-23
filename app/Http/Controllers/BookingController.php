@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBookingRequest;
+use App\Http\Requests\UpdateBookingDetailsRequest;
 use App\Models\Booking;
 use App\Models\Car;
 use App\Models\Extra;
 use App\Models\Location;
 use App\Models\Setting;
+use App\Services\ManagerNotifier;
 use App\Services\Payments\PrepaymentService;
 use App\Services\QuoteCalculator;
-use App\Services\TelegramNotifier;
 use App\Support\Attribution;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
@@ -20,29 +21,9 @@ use Illuminate\View\View;
 
 class BookingController extends Controller
 {
-    public function store(Request $request, QuoteCalculator $calculator, TelegramNotifier $telegram): RedirectResponse
+    public function store(StoreBookingRequest $request, QuoteCalculator $calculator, ManagerNotifier $notifier): RedirectResponse
     {
-        $data = $request->validate([
-            'car_id' => ['required', 'exists:cars,id'],
-            'phone' => ['required', 'string', 'min:10', 'max:20'],
-            'customer_name' => ['nullable', 'string', 'max:120'],
-            'telegram' => ['nullable', 'boolean'],
-            'max' => ['nullable', 'boolean'],
-            'whatsapp' => ['nullable', 'boolean'],
-            'starts_at' => ['required', 'date'],
-            'ends_at' => ['required', 'date', 'after:starts_at'],
-            'pickup_location_id' => ['nullable', 'exists:locations,id'],
-            'return_location_id' => ['nullable', 'exists:locations,id'],
-            'extras' => ['nullable', 'array'],
-            'extras.*' => ['integer', 'exists:extras,id'],
-            'promo_code' => ['nullable', 'string', 'max:40'],
-            'pd_consent' => ['accepted'],
-        ], [
-            'pd_consent.accepted' => 'Нужно согласие на обработку персональных данных — без него мы не можем принять заявку.',
-            'phone.required' => 'Укажите телефон — по нему подтвердим наличие машины.',
-            'phone.min' => 'Проверьте номер телефона — не хватает цифр.',
-            'ends_at.after' => 'Дата возврата должна быть позже даты выдачи.',
-        ]);
+        $data = $request->validated();
 
         $extras = self::extras($data['extras'] ?? []);
 
@@ -85,7 +66,7 @@ class BookingController extends Controller
             'utm' => Attribution::fromRequest($request),
         ]);
 
-        $telegram->bookingCreated($booking);
+        $notifier->bookingCreated($booking);
 
         // Подписанная ссылка: по номеру заявки нельзя открыть чужие данные
         return redirect()->to(URL::signedRoute('booking.thanks', $booking));
@@ -110,16 +91,9 @@ class BookingController extends Controller
      * Второй шаг после заявки, необязательный: имя, как связаться, доп. услуги, промокод.
      * Доп. услуги и промокод пересчитывают сумму тем же QuoteCalculator.
      */
-    public function details(Request $request, Booking $booking, QuoteCalculator $calculator, TelegramNotifier $telegram): RedirectResponse
+    public function details(UpdateBookingDetailsRequest $request, Booking $booking, QuoteCalculator $calculator, ManagerNotifier $notifier): RedirectResponse
     {
-        $data = $request->validate([
-            'customer_name' => ['nullable', 'string', 'max:120'],
-            'contact' => ['nullable', 'array'],
-            'contact.*' => ['in:call,whatsapp,telegram,max'],
-            'extras' => ['nullable', 'array'],
-            'extras.*' => ['integer', 'exists:extras,id'],
-            'promo_code' => ['nullable', 'string', 'max:40'],
-        ]);
+        $data = $request->validated();
 
         $contact = $data['contact'] ?? [];
         $extras = self::extras($data['extras'] ?? []);
@@ -143,7 +117,7 @@ class BookingController extends Controller
         }
         $booking->save();
 
-        $telegram->bookingDetailsUpdated($booking, in_array('call', $contact, true));
+        $notifier->bookingDetailsUpdated($booking, in_array('call', $contact, true));
 
         return redirect()->to(URL::signedRoute('booking.thanks', $booking).'#details')
             ->with('details_saved', true)

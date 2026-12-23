@@ -21,6 +21,7 @@ class CustomerSession
     public static function login(string $phone): void
     {
         session()->regenerate();
+        session()->forget('code_sent_to');
         session()->put(self::KEY, self::digits($phone));
     }
 

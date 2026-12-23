@@ -15,6 +15,10 @@ class EscalateOverdueBookings extends Command
 
     public function handle(TelegramNotifier $telegram): int
     {
+        if (config('mail.form_recipients')) {
+            return self::SUCCESS;
+        }
+
         $overdue = Booking::query()
             ->where('status', 'new')
             ->whereNull('first_response_at')

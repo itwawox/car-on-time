@@ -1,9 +1,5 @@
 @php
     use App\Models\Setting;
-    $phone = Setting::get('phone');
-    $phoneRaw = Setting::get('phone_raw');
-    $whatsapp = Setting::get('whatsapp');
-    $telegram = Setting::get('telegram');
 @endphp
 {{-- Боковая колонка на текстовых страницах: помощь с выбором. Тексты — «Настройки сайта». --}}
 <aside class="page-aside" aria-labelledby="h-help">
@@ -20,11 +16,8 @@
     <div class="card card-pad">
         <span class="usp-icon" style="margin-bottom:14px">@include('partials.icon', ['name' => 'phone', 'size' => 22])</span>
         <h2 id="h-help" style="font-size:1.125rem;margin:0 0 6px">{{ Setting::get('help_title', 'Нужна помощь с выбором?') }}</h2>
-        <p class="note" style="margin:0 0 16px;font-size:.875rem">{{ Setting::get('help_text', 'Позвоните или напишите — подберём машину под ваши даты и подтвердим наличие за 15 минут.') }}</p>
-        @if($phone)
-            <a class="btn btn-primary btn-block" href="tel:{{ $phoneRaw }}">{{ $phone }}</a>
-        @endif
-        <div style="margin-top:8px">@include('partials.messengers', ['variant' => 'grid'])</div>
+        <p class="note" style="margin:0 0 16px;font-size:.875rem">{{ Setting::get('help_text', 'Оставьте заявку — подберём машину под ваши даты и подтвердим наличие за 15 минут.') }}</p>
+        <a class="btn btn-primary btn-block" href="{{ route('page', 'kontakty') }}#lead-form">{{ \App\Models\Setting::get('fab_label') ?: 'Заказать звонок' }}</a>
         <p class="note" style="margin:14px 0 0">{{ Setting::get('hours') }}</p>
     </div>
     <a class="card card-link card-pad flex items-center justify-between gap-3" href="{{ route('catalog') }}" style="margin-top:12px">

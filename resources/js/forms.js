@@ -127,14 +127,18 @@ export function initForms() {
                     res = await send();
                     data = await res.json().catch(() => ({}));
                 }
-                if (res.ok) {
-                    form.innerHTML = `<p class="fab-callback-done">✓ ${form.dataset.thanks || 'Спасибо! Перезвоним в ближайшее время.'}</p>`;
+                if (res.ok && data.ok) {
+                    const thanks = document.createElement('p');
+                    thanks.className = 'fab-callback-done';
+                    thanks.setAttribute('role', 'status');
+                    thanks.textContent = form.dataset.thanks || 'Спасибо! Перезвоним в ближайшее время.';
+                    form.replaceChildren(thanks);
                 } else {
-                    msg.textContent = data.errors?.phone?.[0] || data.message || 'Не получилось отправить. Позвоните нам или напишите в мессенджер.';
+                    msg.textContent = data.errors?.phone?.[0] || data.message || 'Не получилось отправить. Попробуйте ещё раз.';
                     button.disabled = false;
                 }
             } catch {
-                msg.textContent = 'Нет связи. Позвоните нам или напишите в мессенджер.';
+                msg.textContent = 'Нет связи. Попробуйте ещё раз.';
                 button.disabled = false;
             }
         });

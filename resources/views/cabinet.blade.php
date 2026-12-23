@@ -21,9 +21,7 @@
         @if($stage === 'phone' && ! $smsLogin)
             <div class="card card-pad cabinet-login">
                 <p style="margin:0">{{ Setting::get('cabinet_no_sms_text') ?: 'Чтобы открыть свои брони, перейдите по ссылке из сообщения о заявке и нажмите «Все мои брони».' }}</p>
-                @if($phoneRaw = Setting::get('phone_raw'))
-                    <a class="btn btn-outline" href="tel:{{ $phoneRaw }}">@include('partials.icon', ['name' => 'phone', 'size' => 18]) {{ Setting::get('phone') }}</a>
-                @endif
+                <a class="btn btn-outline" href="{{ route('page', 'kontakty') }}#lead-form">{{ \App\Models\Setting::get('fab_label') ?: 'Заказать звонок' }}</a>
             </div>
         @elseif($stage === 'phone')
             <form class="card card-pad cabinet-login" method="post" action="{{ route('cabinet.code') }}">
@@ -37,16 +35,15 @@
         @elseif($stage === 'code')
             <form class="card card-pad cabinet-login" method="post" action="{{ route('cabinet.verify') }}">
                 @csrf
-                <input type="hidden" name="phone" value="{{ session('code_sent_to') }}">
-                <label class="field-label" for="c-code">Код из SMS на +{{ session('code_sent_to') }}</label>
+                <label class="field-label" for="c-code">Код из SMS на •••• {{ substr(session('code_sent_to'), -4) }}</label>
                 <input class="field cabinet-code" id="c-code" type="text" name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" aria-describedby="c-code-error">
                 <p class="field-error" id="c-code-error">@error('code'){{ $message }}@enderror</p>
                 <button class="btn btn-accent btn-lg btn-block" type="submit" data-submit data-busy-text="Проверяем…">Войти</button>
-                <p class="note">Код действует {{ 10 }} минут. <a href="{{ route('cabinet') }}">Другой номер или новый код</a></p>
+                <p class="note">Код действует {{ 10 }} минут. <a href="{{ route('cabinet', ['reset' => 1]) }}">Другой номер или новый код</a></p>
             </form>
         @else
             <div class="cabinet-head">
-                <p class="note" style="margin:0">Вы вошли по номеру +{{ \App\Support\CustomerSession::phone() }}</p>
+                <p class="note" style="margin:0">Вы вошли по номеру •••• {{ substr(\App\Support\CustomerSession::phone(), -4) }}</p>
                 <form method="post" action="{{ route('cabinet.logout') }}">@csrf<button class="btn btn-outline btn-sm" type="submit">Выйти</button></form>
             </div>
 

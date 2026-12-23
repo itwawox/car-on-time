@@ -17,7 +17,7 @@
         <div class="flex flex-wrap justify-center gap-2">
             <a class="btn btn-primary" href="{{ route('catalog') }}">Весь каталог</a>
             <a class="btn btn-outline" href="{{ route('home') }}">На главную</a>
-            <a class="btn btn-outline" href="tel:{{ \App\Models\Setting::get('phone_raw') }}">{{ \App\Models\Setting::get('phone') }}</a>
+            <a class="btn btn-outline" href="{{ route('page', 'kontakty') }}#lead-form">{{ \App\Models\Setting::get('fab_label') ?: 'Заказать звонок' }}</a>
         </div>
     </div>
 </section>

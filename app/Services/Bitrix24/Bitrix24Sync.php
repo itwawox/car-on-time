@@ -7,7 +7,7 @@ use App\Filament\Resources\Leads\LeadResource;
 use App\Models\Booking;
 use App\Models\IntegrationLog;
 use App\Models\Lead;
-use App\Services\TelegramNotifier;
+use App\Services\ManagerNotifier;
 use App\Support\Phone;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
@@ -64,7 +64,7 @@ class Bitrix24Sync
             'ASSIGNED_BY_ID' => Bitrix24Settings::assignedById(),
             'SOURCE_ID' => Bitrix24Settings::sourceId(),
             'SOURCE_DESCRIPTION' => 'Сайт: '.($lead->page ?: config('app.url')),
-            'COMMENTS' => nl2br(e(app(TelegramNotifier::class)->leadText($lead))),
+            'COMMENTS' => nl2br(e(app(ManagerNotifier::class)->leadText($lead))),
             'ORIGINATOR_ID' => 'car-on-time',
             'ORIGIN_ID' => 'lead-'.$lead->id,
         ], fn ($v) => $v !== null && $v !== '');
@@ -122,7 +122,7 @@ class Bitrix24Sync
             'ASSIGNED_BY_ID' => Bitrix24Settings::assignedById(),
             'SOURCE_ID' => Bitrix24Settings::sourceId(),
             'SOURCE_DESCRIPTION' => 'Сайт '.config('app.url'),
-            'COMMENTS' => nl2br(e(app(TelegramNotifier::class)->bookingText($booking))),
+            'COMMENTS' => nl2br(e(app(ManagerNotifier::class)->bookingText($booking))),
             'ORIGINATOR_ID' => 'car-on-time',
             'ORIGIN_ID' => 'booking-'.$booking->id,
         ];
