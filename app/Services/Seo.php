@@ -26,8 +26,6 @@ class Seo
             'taxID' => Setting::get('inn'),
             'foundingDate' => Setting::get('founding_year'),
             'url' => $url,
-            'telephone' => Setting::get('phone'),
-            'email' => Setting::get('email'),
             'address' => array_filter([
                 '@type' => 'PostalAddress',
                 'postalCode' => Setting::get('postal_code'),
@@ -39,7 +37,6 @@ class Seo
             'areaServed' => ['@type' => 'AdministrativeArea', 'name' => 'Республика Крым'],
             'currenciesAccepted' => 'RUB',
             'openingHours' => 'Mo-Su 00:00-23:59',
-            'sameAs' => array_values(array_filter([Setting::get('vk')])),
         ];
 
         if ($logo = SeoSettings::general()['logo'] ?? null) {
@@ -51,7 +48,6 @@ class Seo
             $business['department'] = [
                 '@type' => 'AutoRental',
                 'name' => $pickup,
-                'telephone' => Setting::get('phone'),
                 'address' => [
                     '@type' => 'PostalAddress',
                     'addressLocality' => 'Симферополь',
@@ -85,7 +81,6 @@ class Seo
             '@id' => $url.'/#organization',
             'name' => Setting::get('brand_name', 'Car on Time'),
             'url' => $url,
-            'telephone' => Setting::get('phone'),
             'aggregateRating' => [
                 '@type' => 'AggregateRating',
                 'ratingValue' => $summary['avg'],

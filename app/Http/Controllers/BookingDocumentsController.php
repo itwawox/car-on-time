@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UploadBookingDocumentsRequest;
 use App\Models\Booking;
-use App\Services\TelegramNotifier;
+use App\Services\ManagerNotifier;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -15,21 +15,10 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class BookingDocumentsController extends Controller
 {
-    public function upload(Request $request, string $token, TelegramNotifier $telegram): RedirectResponse
+    public function upload(UploadBookingDocumentsRequest $request, ManagerNotifier $notifier): RedirectResponse
     {
-        $booking = Booking::query()->where('public_token', $token)->firstOrFail();
-        abort_unless(self::acceptsDocuments($booking), 422, 'Документы по этой заявке больше не принимаем.');
-
-        $rules = ['documents_consent' => ['accepted']];
-        foreach (array_keys(Booking::DOCUMENTS) as $type) {
-            $rules['docs.'.$type] = ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,heic,heif,pdf', 'max:10240'];
-        }
-        $data = $request->validate($rules, [
-            'documents_consent.accepted' => 'Нужно согласие на обработку документов.',
-            'docs.*.mimes' => 'Подойдёт фото (JPG, PNG, HEIC) или PDF.',
-            'docs.*.max' => 'Файл больше 10 МБ — сфотографируйте ещё раз или сожмите.',
-        ]);
-
+        $booking = $request->booking;
+        $data = $request->validated();
         $files = array_filter($data['docs'] ?? []);
         if (! $files) {
             return back()->withErrors(['docs' => 'Выберите хотя бы один файл.']);
@@ -47,7 +36,7 @@ class BookingDocumentsController extends Controller
         $booking->forceFill(['documents_consent_at' => now(), 'documents_uploaded_at' => now(), 'documents_deleted_at' => null])->saveQuietly();
         $names = implode(', ', array_map(fn ($t) => mb_strtolower(Booking::DOCUMENTS[$t]), array_keys($files)));
         $booking->events()->create(['type' => 'note', 'comment' => 'Клиент загрузил документы: '.$names]);
-        $telegram->send('📄 Заявка №'.$booking->id.': клиент загрузил документы ('.count($files).' файл.)', ['booking' => $booking->id]);
+        $notifier->send('📄 Заявка №'.$booking->id.': клиент загрузил документы ('.count($files).' файл.)', $booking, 'booking.documents');
 
         return redirect()->to($booking->statusUrl().'#documents')->with('documents_saved', true);
     }
@@ -60,11 +49,5 @@ class BookingDocumentsController extends Controller
             && in_array($media->collection_name, ['act_pickup', 'act_return'], true), 404);
 
         return response()->file($media->getPath(), ['Cache-Control' => 'private, max-age=3600', 'X-Robots-Tag' => 'noindex']);
-    }
-
-    /** Принимаем документы, пока машина ещё не выдана и заявка не отклонена. */
-    public static function acceptsDocuments(Booking $booking): bool
-    {
-        return $booking->status !== 'declined' && ! $booking->starts_at?->isPast();
     }
 }

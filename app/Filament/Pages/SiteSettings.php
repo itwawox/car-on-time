@@ -92,7 +92,6 @@ class SiteSettings extends Page
             'disclaimer' => Setting::get('disclaimer'),
             'fab_label' => Setting::get('fab_label'),
             'fab_title' => Setting::get('fab_title'),
-            'messenger_text' => Setting::get('messenger_text'),
             'help_title' => Setting::get('help_title'),
             'help_text' => Setting::get('help_text'),
             'help_catalog_title' => Setting::get('help_catalog_title'),
@@ -248,6 +247,7 @@ class SiteSettings extends Page
             'promotions_title' => Setting::get('promotions_title'),
             'promotions_intro' => Setting::get('promotions_intro'),
             'promotions_description' => Setting::get('promotions_description'),
+            'callback_message_label' => Setting::get('callback_message_label'),
             'callback_label' => Setting::get('callback_label'),
             'corporate_form_title' => Setting::get('corporate_form_title'),
             'corporate_form_text' => Setting::get('corporate_form_text'),
@@ -296,14 +296,14 @@ class SiteSettings extends Page
                 Textarea::make('disclaimer')->label('Дисклеймер')->columnSpanFull(),
                 TextInput::make('max')->label('MAX (ссылка)'),
                 TextInput::make('vk')->label('ВКонтакте (ссылка)')->url(),
-                Section::make('Кнопка «Написать» и мессенджеры')
-                    ->description('Плавающая кнопка в правом нижнем углу на всех страницах. Ссылки на WhatsApp, Telegram и MAX — выше.')
+                Section::make('Форма обратного звонка')
+                    ->description('Плавающая кнопка и страница «Контакты». Прямые контакты компании на витрине скрыты.')
                     ->columns(3)
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('fab_label')->label('Плавающая кнопка — надпись'),
                         TextInput::make('fab_title')->label('Плавающая кнопка — заголовок меню'),
-                        TextInput::make('messenger_text')->label('Текст сообщения в WhatsApp по умолчанию'),
+                        TextInput::make('callback_message_label')->label('Контакты — подпись поля вопроса'),
                     ]),
                 Section::make('Боковая колонка «Нужна помощь?»')
                     ->description('Показывается справа на страницах «Подбор», «Вопросы и ответы», «Условия» и в статьях. Пустое поле — текст по умолчанию.')
@@ -535,7 +535,7 @@ class SiteSettings extends Page
                         TextInput::make('promotions_title')->label('Акции: заголовок раздела')->placeholder('Акции'),
                         TextInput::make('promotions_intro')->label('Акции: текст под заголовком'),
                         TextInput::make('promotions_description')->label('Акции: description для поисковиков')->columnSpanFull(),
-                        TextInput::make('callback_label')->label('Плавающая кнопка: «перезвоним вам»')->placeholder('Или перезвоним вам'),
+                        TextInput::make('callback_label')->label('Подпись поля телефона')->placeholder('Ваш телефон'),
                         TextInput::make('lead_thanks')->label('Ответ после заявки юрлица / звонка'),
                         TextInput::make('corporate_form_title')->label('Юрлицам: заголовок формы')->placeholder('Заявка для компании'),
                         TextInput::make('corporate_form_text')->label('Юрлицам: пояснение формы'),

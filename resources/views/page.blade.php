@@ -16,7 +16,6 @@
 <section class="section" style="padding-top:24px">
     <div class="container-x">
         @if($page->slug === 'kontakty')
-            {{-- Контакты и так на всю ширину: карточки с телефоном и адресом --}}
             @include('partials.contacts-card')
             <article class="card card-pad prose-body">
                 {!! \App\Support\CmsHtml::clean($page->content) !!}

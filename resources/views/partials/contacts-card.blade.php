@@ -3,32 +3,13 @@
 
     $s = fn (string $key, $default = null) => Setting::get($key, $default);
     $mapUrl = fn (string $text) => 'https://yandex.ru/maps/?text='.rawurlencode($text);
-    $messengers = array_filter([
-        'WhatsApp' => $s('whatsapp'),
-        'Telegram' => $s('telegram'),
-        'MAX' => $s('max'),
-        'ВКонтакте' => $s('vk'),
-    ]);
 @endphp
 <div class="grid gap-4 md:grid-cols-2" style="margin-bottom:24px">
-    <div class="card card-pad">
-        <p class="field-label" style="margin:0 0 6px">Телефон</p>
-        <a class="price" style="font-size:1.5rem" href="tel:{{ $s('phone_raw') }}">{{ $s('phone') }}</a>
-        <p class="note" style="margin:6px 0 16px">{{ $s('hours') }}</p>
-
-        <div class="flex flex-wrap items-center gap-2">
-            @include('partials.messengers')
-            @if($vk = $s('vk'))<a class="messenger messenger-vk" href="{{ $vk }}" target="_blank" rel="noopener">@include('partials.messenger-icon', ['name' => 'vk', 'size' => 18])<span>ВКонтакте</span></a>@endif
-        </div>
-
-        @if($email = $s('email'))
-            <p style="margin:20px 0 0">
-                <span class="field-label" style="display:block">Почта</span>
-                <a class="link-arrow" href="mailto:{{ $email }}">{{ $email }}</a>
-            </p>
-        @endif
+    <div class="card card-pad" id="lead-form">
+        <h2 class="text-xl font-bold">{{ $s('fab_title') ?: 'Оставьте заявку' }}</h2>
+        <p class="note mb-4">{{ $s('hours') }}</p>
+        @include('partials.callback-form', ['compact' => false])
     </div>
-
     <div class="card card-pad">
         @if($pickup = $s('pickup_point'))
             <p class="field-label" style="margin:0 0 6px">Выдача автомобилей</p>

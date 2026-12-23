@@ -7,7 +7,7 @@ use App\Models\Brand;
 use App\Models\Car;
 use App\Models\Extra;
 use App\Models\Location;
-use App\Services\TelegramNotifier;
+use App\Services\ManagerNotifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -63,7 +63,7 @@ class BookingUxTest extends TestCase
 
         $this->assertSame('SUMMER26', $booking->promo_code);
         $this->assertSame('Детское кресло', $booking->extras[0]['name']);
-        $text = app(TelegramNotifier::class)->bookingText($booking);
+        $text = app(ManagerNotifier::class)->bookingText($booking);
         $this->assertStringContainsString('Доп. услуги: Детское кресло', $text);
         $this->assertStringContainsString('Промокод: SUMMER26', $text);
     }

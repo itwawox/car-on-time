@@ -5,10 +5,6 @@
     $title = $car->seo_title ?: \App\Support\Seo\SeoSettings::meta('car', 'title', $seoVars);
     $description = $car->seo_description ?: \App\Support\Seo\SeoSettings::meta('car', 'description', $seoVars);
     $h1 = \App\Support\Seo\SeoSettings::meta('car', 'h1', $seoVars) ?: $car->displayName();
-    $wa = Setting::get('whatsapp');
-    $tg = Setting::get('telegram');
-    $phoneRaw = Setting::get('phone_raw');
-    $msg = rawurlencode("Здравствуйте! Хочу {$car->displayName()}. Свободно?");
     $cover = $car->coverUrl('large');
     $from = $car->currentPriceFrom() ?: 0;
     $fmt = fn ($n) => number_format((int) $n, 0, ',', ' ');
@@ -201,13 +197,11 @@
                   data-quote-form
                   data-analytics-car="{{ json_encode(['id' => (string) $car->id, 'name' => $car->displayName(), 'price' => $car->currentPriceFrom(), 'brand' => $car->brand?->name, 'category' => $car->classes->first()?->name], JSON_UNESCAPED_UNICODE) }}"
                   data-quote-url="{{ route('quote') }}"
-                  data-car-name="{{ $car->displayName() }}"
                   data-free-text="{{ Setting::get('availability_free_text') ?: 'Свободна на ваши даты' }}"
                   data-busy-text="{{ Setting::get('availability_busy_text') ?: 'На эти даты машина занята. Оставьте заявку — предложим такую же или похожую по той же цене.' }}"
                   @if(($waiver = $extrasList->first(fn ($e) => $e->waives_deposit && ! $e->is_free && $e->price_per_day > 0)))
                   data-deposit-hint="{{ str_replace('{price}', $fmt($waiver->price_per_day), Setting::get('deposit_waiver_hint') ?: 'можно без залога: +{price} ₽/сут') }}"
-                  @endif
-                  data-wa-base="{{ $wa }}">
+                  @endif>
                 @csrf
                 <input type="hidden" name="car_id" value="{{ $car->id }}">
                 @include('partials.places-data')
@@ -266,10 +260,6 @@
                 <div class="quote-summary" data-quote-summary aria-live="polite">Выберите даты — посчитаем аренду и доставку.</div>
             </details>
 
-            <div class="quote-messengers print-hide">
-                <span class="note">или напишите:</span>
-                @include('partials.messengers', ['variant' => 'icons', 'withVk' => true, 'text' => "Здравствуйте! Хочу {$car->displayName()}. Свободно?"])
-            </div>
         </aside>
     </div>
 </section>
@@ -315,10 +305,7 @@
             <span class="price-from">Итого</span>
             <span data-quote-total>{{ $from ? 'от '.$fmt($from).' ₽' : 'по запросу' }}</span>
         </div>
-        <button type="button" class="icon-btn" data-fab-open aria-label="{{ \App\Models\Setting::get('fab_label', 'Написать нам') }}" aria-expanded="false">@include('partials.icon', ['name' => 'chat', 'size' => 20])</button>
-        @if($phoneRaw)
-            <a class="icon-btn" href="tel:{{ $phoneRaw }}" aria-label="Позвонить">@include('partials.icon', ['name' => 'phone', 'size' => 20])</a>
-        @endif
+        <button type="button" class="icon-btn" data-fab-open aria-label="{{ \App\Models\Setting::get('fab_label', 'Заказать звонок') }}" aria-expanded="false">@include('partials.icon', ['name' => 'chat', 'size' => 20])</button>
         <a class="btn btn-accent" href="#h-quote" data-quote-jump>Заявка</a>
     </div>
 </div>

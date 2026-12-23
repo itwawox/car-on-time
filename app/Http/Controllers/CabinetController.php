@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ExtendBookingRequest;
+use App\Http\Requests\SendCabinetCodeRequest;
+use App\Http\Requests\VerifyCabinetCodeRequest;
 use App\Models\Booking;
 use App\Models\IntegrationLog;
 use App\Models\Setting;
+use App\Services\ManagerNotifier;
 use App\Services\QuoteCalculator;
 use App\Services\Sms\SmsException;
 use App\Services\Sms\SmsSender;
 use App\Services\Sms\SmsSettings;
-use App\Services\TelegramNotifier;
 use App\Support\Availability;
 use App\Support\CustomerSession;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -32,6 +34,10 @@ class CabinetController extends Controller
 
     public function index(): View
     {
+        if (request()->boolean('reset')) {
+            session()->forget('code_sent_to');
+        }
+
         if (! CustomerSession::phone()) {
             return view('cabinet', ['stage' => session('code_sent_to') ? 'code' : 'phone', 'smsLogin' => SmsSettings::enabled()]);
         }
@@ -47,13 +53,14 @@ class CabinetController extends Controller
     }
 
     /** Шаг 1: номер телефона → SMS с кодом. Есть ли у номера брони, не сообщаем. */
-    public function sendCode(Request $request, SmsSender $sms): RedirectResponse
+    public function sendCode(SendCabinetCodeRequest $request, SmsSender $sms): RedirectResponse
     {
-        $data = $request->validate(['phone' => ['required', 'string', 'min:10', 'max:32']], ['phone.required' => 'Укажите телефон, на который оформляли заявку.']);
+        $data = $request->validated();
+
         $digits = CustomerSession::digits($data['phone']);
 
         if (! SmsSettings::enabled()) {
-            return back()->withErrors(['phone' => 'Вход по SMS сейчас недоступен. Откройте ссылку из сообщения о заявке и нажмите «Все мои брони» — или позвоните нам.']);
+            return back()->withErrors(['phone' => 'Вход по SMS сейчас недоступен. Откройте ссылку из сообщения о заявке и нажмите «Все мои брони».']);
         }
 
         $limiter = 'cabinet-code:'.$digits;
@@ -75,22 +82,26 @@ class CabinetController extends Controller
         } catch (SmsException $e) {
             $log->fill(['status' => 'failed', 'error' => $e->getMessage()])->save();
 
-            return back()->withErrors(['phone' => 'Не получилось отправить SMS. Попробуйте позже или позвоните нам.'])->withInput();
+            return back()->withErrors(['phone' => 'Не получилось отправить SMS. Попробуйте позже.'])->withInput();
         }
 
-        return redirect()->route('cabinet')->with('code_sent_to', $digits);
+        session()->put('code_sent_to', $digits);
+
+        return redirect()->route('cabinet');
     }
 
     /** Шаг 2: код из SMS → вход. */
-    public function verifyCode(Request $request): RedirectResponse
+    public function verifyCode(VerifyCabinetCodeRequest $request): RedirectResponse
     {
-        $data = $request->validate(['phone' => ['required', 'string'], 'code' => ['required', 'digits:6']], ['code.digits' => 'Код — 6 цифр из SMS.']);
+        $data = $request->validated();
+
         $digits = CustomerSession::digits($data['phone']);
         $key = 'cabinet-code:'.$digits;
         $entry = Cache::get($key);
 
         if (! $entry || $entry['attempts'] >= self::MAX_ATTEMPTS) {
             Cache::forget($key);
+            session()->forget('code_sent_to');
 
             return redirect()->route('cabinet')->withErrors(['phone' => 'Код устарел. Запросите новый.']);
         }
@@ -98,7 +109,7 @@ class CabinetController extends Controller
         if (! Hash::check($data['code'], $entry['hash'])) {
             Cache::put($key, [...$entry, 'attempts' => $entry['attempts'] + 1], now()->addMinutes(self::CODE_TTL_MINUTES));
 
-            return redirect()->route('cabinet')->with('code_sent_to', $digits)->withErrors(['code' => 'Неверный код.']);
+            return redirect()->route('cabinet')->withErrors(['code' => 'Неверный код.']);
         }
 
         Cache::forget($key);
@@ -126,12 +137,10 @@ class CabinetController extends Controller
     /**
      * Запрос на продление: считаем доплату и проверяем, свободна ли машина. Подтверждает менеджер.
      */
-    public function extend(Request $request, Booking $booking, QuoteCalculator $calculator, TelegramNotifier $telegram): RedirectResponse
+    public function extend(ExtendBookingRequest $request, Booking $booking, QuoteCalculator $calculator, ManagerNotifier $notifier): RedirectResponse
     {
-        abort_unless(CustomerSession::owns($booking), 404);
-        abort_unless($booking->status === 'confirmed' && $booking->ends_at?->isFuture(), 422, 'Эту бронь продлить нельзя.');
+        $data = $request->validated();
 
-        $data = $request->validate(['ends_at' => ['required', 'date', 'after:'.$booking->ends_at->format('Y-m-d H:i')]], ['ends_at.after' => 'Новая дата возврата должна быть позже текущей.']);
         $newEnd = Carbon::parse($data['ends_at']);
         $booking->loadMissing('car', 'pickupLocation', 'returnLocation');
 
@@ -139,7 +148,7 @@ class CabinetController extends Controller
         if ($conflicts->isNotEmpty()) {
             $busyFrom = $conflicts->first()->starts_at->translatedFormat('j F, H:i');
 
-            return back()->withErrors(['ends_at_'.$booking->id => 'Машина занята с '.$busyFrom.'. Выберите дату раньше или позвоните — подберём вариант.']);
+            return back()->withErrors(['ends_at_'.$booking->id => 'Машина занята с '.$busyFrom.'. Выберите дату раньше или оставьте запрос через форму обратной связи.']);
         }
 
         $quote = $calculator->quote($booking->car, $booking->starts_at, $newEnd, $booking->pickupLocation, $booking->returnLocation, (array) $booking->extras, $booking->promo_code);
@@ -147,13 +156,13 @@ class CabinetController extends Controller
         $money = number_format($extra, 0, ',', ' ').' ₽';
 
         $booking->events()->create(['type' => 'note', 'comment' => 'Клиент просит продлить до '.$newEnd->format('d.m H:i').', доплата по расчёту ≈ '.$money]);
-        $telegram->send(implode("\n", [
+        $notifier->send(implode("\n", [
             '🔁 Продление, заявка №'.$booking->id,
             'Авто: '.($booking->car?->name ?? '—'),
             'Сейчас до: '.$booking->ends_at->format('d.m H:i').' → просит до: '.$newEnd->format('d.m H:i'),
             'Доплата по расчёту: '.$money,
             'Телефон: '.$booking->phone,
-        ]), ['booking' => $booking->id]);
+        ]), $booking, 'booking.extension');
 
         return back()->with('extended_'.$booking->id, 'Запрос отправлен: продление до '.$newEnd->translatedFormat('j F, H:i').', доплата ≈ '.$money.'. Менеджер подтвердит по телефону.');
     }

@@ -2,12 +2,7 @@
     use App\Models\Setting;
 
     $brand = Setting::get('brand_name', 'Car on Time');
-    $phone = Setting::get('phone', '+7 978 948 48 48');
-    $phoneRaw = Setting::get('phone_raw', '+79789484848');
     $hours = Setting::get('hours', 'Заявки принимаем круглосуточно');
-    $email = Setting::get('email', 'info@car-on-time.ru');
-    $whatsapp = Setting::get('whatsapp', 'https://wa.me/79789484848');
-    $telegram = Setting::get('telegram');
 
     $seoGeneral = \App\Support\Seo\SeoSettings::general();
     $pageTitle = filled($title ?? null) ? $title : \App\Support\Seo\SeoSettings::meta('home', 'title');
@@ -132,7 +127,7 @@
                 <span class="theme-icon-sun">@include('partials.icon', ['name' => 'sun', 'size' => 18])</span>
             </button>
             <div class="header-phone">
-                <a href="tel:{{ $phoneRaw }}">{{ $phone }}</a>
+                <a href="{{ route('page', 'kontakty') }}#lead-form">{{ \App\Models\Setting::get('fab_label') ?: 'Заказать звонок' }}</a>
                 <span>{{ $hours }}</span>
             </div>
             <a class="btn btn-accent btn-sm header-cta" href="{{ route('quiz') }}">Подобрать авто</a>
@@ -174,10 +169,7 @@
     </nav>
     <div class="mobile-menu-foot">
         <p class="note" style="margin:0 0 4px">{{ $hours }}</p>
-        <a class="btn btn-primary btn-lg btn-block" href="tel:{{ $phoneRaw }}">
-            @include('partials.icon', ['name' => 'phone', 'size' => 18]) {{ $phone }}
-        </a>
-        @include('partials.messengers', ['variant' => 'buttons'])
+        <a class="btn btn-primary btn-lg btn-block" href="{{ route('page', 'kontakty') }}#lead-form">{{ \App\Models\Setting::get('fab_label') ?: 'Заказать звонок' }}</a>
     </div>
 </dialog>
 
@@ -188,7 +180,7 @@
 
 <main id="content">
     {{-- Форма была открыта слишком долго (419): в карточке машины сообщение стоит у самой формы --}}
-    @if($errors->has('form') && ! View::hasSection('inline_form_errors'))
+    @if(isset($errors) && $errors->has('form') && ! View::hasSection('inline_form_errors'))
         <div class="container-x"><p class="form-expired" role="alert">{{ $errors->first('form') }}</p></div>
     @endif
     @yield('content')
@@ -234,14 +226,10 @@
             <div>
                 <p class="footer-title">Связаться</p>
                 <ul class="footer-list">
-                    <li><a href="tel:{{ $phoneRaw }}" style="font-size:1.125rem;font-weight:700">{{ $phone }}</a></li>
+                    <li><a href="{{ route('page', 'kontakty') }}#lead-form">{{ \App\Models\Setting::get('fab_label') ?: 'Заказать звонок' }}</a></li>
                     <li style="color:#8fb1c2">{{ $hours }}</li>
-                    <li><a href="mailto:{{ $email }}">{{ $email }}</a></li>
                     @if($pickup = Setting::get('pickup_point'))<li>{{ $pickup }}</li>@endif
                     @if($address = Setting::get('address'))<li style="color:#8fb1c2;font-size:.875rem">{{ $address }}</li>@endif
-                    <li class="flex flex-wrap items-center gap-2" style="margin-top:4px">
-                        @include('partials.messengers', ['variant' => 'icons', 'withVk' => true])
-                    </li>
                 </ul>
             </div>
         </div>

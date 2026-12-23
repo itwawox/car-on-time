@@ -36,7 +36,7 @@
 
             <div class="card card-pad faq-empty" data-faq-empty hidden>
                 <p style="margin:0;font-weight:600">Не нашли такой вопрос</p>
-                <p class="note" style="margin:6px 0 0">Напишите нам — ответим за пару минут.</p>
+                <p class="note" style="margin:6px 0 0">Задайте вопрос через форму на странице «Контакты».</p>
             </div>
 
             <div class="card card-pad faq-more">
@@ -44,7 +44,7 @@
                     <h2>{{ Setting::get('faq_more_title') ?: 'Не нашли ответ?' }}</h2>
                     <p class="note" style="margin:4px 0 0">{{ Setting::get('faq_more_text') ?: 'Спросите нас — отвечаем круглосуточно, обычно за пару минут.' }}</p>
                 </div>
-                @include('partials.messengers', ['variant' => 'grid', 'text' => 'Здравствуйте! У меня вопрос по аренде.'])
+                <a class="btn btn-primary" href="{{ route('page', 'kontakty') }}#lead-form">{{ \App\Models\Setting::get('fab_label') ?: 'Заказать звонок' }}</a>
             </div>
         </div>
     </div>

@@ -23,7 +23,7 @@ class PaymentController extends Controller
         } catch (RuntimeException $e) {
             report($e);
 
-            return redirect()->to($booking->statusUrl())->with('payment_error', 'Не получилось открыть оплату. Попробуйте ещё раз или позвоните нам — оплатить можно и при получении.');
+            return redirect()->to($booking->statusUrl())->with('payment_error', 'Не получилось открыть оплату. Попробуйте ещё раз — оплатить можно и при получении.');
         }
 
         return $payment->confirmation_url

@@ -193,22 +193,10 @@ parameters:
 			path: app/Services/QuoteCalculator.php
 
 		-
-			message: '#^Parameter \#1 \$array \(array\{0\?\: mixed\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Seo.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Seo.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/TelegramNotifier.php
 
 		-
 			message: '#^Parameter \#1 \$array \(list\{0\?\: mixed, 1\?\: mixed\}\) of array_values is already a list, call has no effect\.$#'

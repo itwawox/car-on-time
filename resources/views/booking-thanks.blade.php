@@ -3,13 +3,12 @@
     $steps = Setting::get('thanks_steps');
     if (! is_array($steps) || ! $steps) {
         $steps = [
-            ['title' => 'Перезвоним и подтвердим наличие', 'text' => 'Обычно в течение 15 минут. Если удобнее — напишите в мессенджер.'],
+            ['title' => 'Перезвоним и подтвердим наличие', 'text' => 'Обычно в течение 15 минут.'],
             ['title' => 'Подготовьте документы', 'text' => 'Паспорт и водительское удостоверение. Фото можно прислать заранее — договор будет готов к встрече.'],
             ['title' => 'Встреча и осмотр машины', 'text' => 'Вместе осмотрим машину и зафиксируем её состояние на фото.'],
             ['title' => 'Оплата при получении', 'text' => 'Предоплаты нет. Залог вернём после сдачи машины.'],
         ];
     }
-    $msg = 'Здравствуйте! Заявка №'.$booking->id.' на '.($booking->car?->displayName() ?? 'авто').'.';
     $stage = $booking->publicStage();
     $track = \App\Support\BookingStages::TRACK;
     $current = array_search($stage, $track, true);
@@ -24,7 +23,7 @@
             <p class="eyebrow" style="margin:16px auto 0">Заявка №{{ $booking->id }}</p>
             @if($stage === 'received')
                 <h1>{{ Setting::get('thanks_title') ?: 'Заявка принята' }}</h1>
-                <p class="text-muted" style="margin:0 auto;max-width:48ch">Спасибо@if($booking->customer_name), {{ $booking->customer_name }}@endif! Уточним наличие {{ $booking->car?->displayName() }} и свяжемся по номеру <b class="text-ink">{{ $booking->phone }}</b>.</p>
+                <p class="text-muted" style="margin:0 auto;max-width:48ch">Спасибо@if($booking->customer_name), {{ $booking->customer_name }}@endif! Уточним наличие {{ $booking->car?->displayName() }} и свяжемся с вами.</p>
             @else
                 <h1>{{ \App\Support\BookingStages::title($stage) }}</h1>
                 <p class="text-muted" style="margin:0 auto;max-width:48ch">{{ \App\Support\BookingStages::text($stage) }}</p>
@@ -126,7 +125,7 @@
             </form>
         @endif
 
-        @if(\App\Http\Controllers\BookingDocumentsController::acceptsDocuments($booking) && in_array($stage, ['received', 'checking', 'confirmed'], true))
+        @if($booking->acceptsDocuments() && in_array($stage, ['received', 'checking', 'confirmed'], true))
             @php($uploaded = $booking->getMedia('documents')->map(fn ($m) => $m->getCustomProperty('type'))->all())
             <form class="card card-pad thanks-details" id="documents" method="post" action="{{ route('booking.documents', $booking->public_token) }}" enctype="multipart/form-data">
                 @csrf
@@ -185,8 +184,6 @@
                     </li>
                 @endforeach
             </ol>
-            <p class="note" style="margin:16px 0 8px">Не хотите ждать звонка? Напишите нам — номер заявки подставится сам.</p>
-            @include('partials.messengers', ['variant' => 'grid', 'text' => $msg])
         </div>
     </div>
 </section>
