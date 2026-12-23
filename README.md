@@ -4,7 +4,7 @@
 
 ## Стек
 
-- PHP 8.4, Laravel 13, MySQL
+- PHP 8.5 локально в Herd, совместимость с PHP 8.4, Laravel 13, MySQL
 - Админка — Filament 4
 - Витрина — Blade, Tailwind CSS 4, ванильный JavaScript, сборка Vite
 - Фоновые задачи — очередь `database` и планировщик Laravel (CRON раз в минуту)
@@ -22,13 +22,17 @@
 
 ## Локальный запуск
 
+Установите актуальную версию PHP 8.5 в Laravel Herd. Из папки проекта:
+
 ```bash
-composer install
+herd isolate 8.5
+herd php -v
+herd composer install
 npm install
 cp .env.example .env
-php artisan key:generate
-php artisan migrate
-php artisan user:owner you@example.com
+herd php artisan key:generate
+herd php artisan migrate
+herd php artisan user:owner you@example.com
 npm run dev
 ```
 
@@ -37,11 +41,11 @@ npm run dev
 ## Проверки
 
 ```bash
-composer check    # Pint --test, Larastan, Pest
-npm run build     # если менялись стили или скрипты
+herd composer check    # Pint --test, Larastan, Pest
+npm run build          # если менялись стили или скрипты
 ```
 
-Те же проверки и `composer audit` / `npm audit` запускаются в GitHub Actions на каждый Pull Request.
+GitHub Actions запускает проверки на PHP 8.4 и 8.5 для каждого Pull Request, включая `composer audit` и `npm audit`.
 
 ## Выкладка
 

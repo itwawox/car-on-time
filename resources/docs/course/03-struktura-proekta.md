@@ -45,7 +45,7 @@
 | `README.md` | GitHub | описание проекта — его показывает главная страница репозитория |
 | `vite.config.js` | Vite | настройки сборки стилей и скриптов |
 
-**Пары `.json` и `.lock`.** В `composer.json` написано `"laravel/framework": "^13.17"` — «Laravel 13, не ниже 13.17», а в `composer.lock` записана точная версия, которая стоит сейчас: `13.33.0`. Оба файла хранятся в git. Команда `composer install` ставит версии из `.lock`, поэтому на вашем компьютере, в GitHub и на хостинге они одинаковые. С `package.json` и `package-lock.json` так же.
+**Пары `.json` и `.lock`.** В `composer.json` написано `"laravel/framework": "^13.17"` — «Laravel 13, не ниже 13.17», а в `composer.lock` записана точная версия, например `13.49.0`. Оба файла хранятся в git. Команда `composer install` ставит версии из `.lock`, поэтому на вашем компьютере, в GitHub и на хостинге они одинаковые. С `package.json` и `package-lock.json` так же.
 
 ## Файлы ИИ-помощников
 

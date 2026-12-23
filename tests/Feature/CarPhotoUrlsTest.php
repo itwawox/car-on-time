@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 // Абсолютные http://…/storage/… на https-странице браузер блокирует как смешанный контент
 
 it('serves car photos with relative urls on https pages', function () {
+    $this->withoutVite();
     Storage::fake('public');
     expect(config('filesystems.disks.public.url'))->toBe('/storage');
 
